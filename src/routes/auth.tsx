@@ -4,7 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isOrganizerEmail } from "@/lib/organizer";
+import {
+  isOrganizerEmail,
+  loginEmail,
+  normalizeUsername,
+  passwordError,
+  usernameError,
+  usernameToEmail,
+} from "@/lib/username";
+import { createOrganizerAccount } from "@/lib/organizers.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -21,72 +29,179 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const NOT_ALLOWED = "This Secret Santa is private. Only the organizer's email can sign in.";
+const BAD_LOGIN = "Wrong username or password.";
 
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
+  const [login, setLogin] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  function switchTo(next: "in" | "up") {
+    setMode(next);
+    setError("");
+    setPassword("");
+    setConfirm("");
+  }
+
+  async function signIn(email: string, pw: string) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
+    if (error)
+      throw new Error(/invalid login credentials/i.test(error.message) ? BAD_LOGIN : error.message);
+    if (!isOrganizerEmail(data.user.email) || !data.user.email_confirmed_at) {
+      await supabase.auth.signOut();
+      throw new Error(
+        data.user.email_confirmed_at
+          ? "This account can't organize exchanges."
+          : "Please confirm your email first.",
+      );
+    }
+    await navigate({ to: "/dashboard", replace: true });
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setMsg(null);
-    if (!isOrganizerEmail(email)) return setMsg({ kind: "error", text: NOT_ALLOWED });
+    setError("");
+    if (mode === "up") {
+      const problem =
+        usernameError(username) ??
+        passwordError(password) ??
+        (password !== confirm ? "The two passwords don't match." : null);
+      if (problem) return setError(problem);
+    } else if (!login.trim() || !password) {
+      return setError("Enter your username or email and your password.");
+    }
     setBusy(true);
     try {
       if (mode === "up") {
-        const { error } = await supabase.auth.signUp({
-          email: email.trim(), password, options: { emailRedirectTo: window.location.origin + "/auth" },
+        const result = await createOrganizerAccount({
+          data: { username: normalizeUsername(username), password },
         });
-        if (error) throw error;
-        setMsg({ kind: "info", text: "Check your inbox and confirm your email, then sign in." });
+        if (!result.ok) throw new Error(result.error);
+        await signIn(usernameToEmail(username), password);
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
-        if (!isOrganizerEmail(data.user.email) || !data.user.email_confirmed_at) {
-          await supabase.auth.signOut();
-          return setMsg({ kind: "error", text: data.user.email_confirmed_at ? NOT_ALLOWED : "Please confirm your email first." });
-        }
-        navigate({ to: "/dashboard", replace: true });
+        await signIn(loginEmail(login), password);
       }
     } catch (err) {
-      const text = err instanceof Error ? err.message : "Something went wrong.";
-      setMsg({ kind: "error", text: /sign-up is closed|database error/i.test(text) ? NOT_ALLOWED : text });
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
+  const tab = (value: "in" | "up", label: string) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={mode === value}
+      aria-controls="auth-panel"
+      id={`tab-${value}`}
+      onClick={() => switchTo(value)}
+      className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold ${mode === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+    >
+      {label}
+    </button>
+  );
+
   return (
     <main className="bg-scene grid min-h-screen place-items-center px-4 py-10">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
-        <h1 className="text-3xl font-semibold">{mode === "in" ? "Organizer sign in" : "Create organizer account"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Participants don't need an account — they use their secret link.</p>
-        <div className="mt-6 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" autoComplete="email" required className="h-11" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
+      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
+        <h1 className="text-3xl font-semibold">
+          {mode === "in" ? "Organizer sign in" : "Create organizer account"}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Participants don't need an account — they use their secret link.
+        </p>
+        <div
+          role="tablist"
+          aria-label="Sign in or create an account"
+          className="mt-5 flex gap-1 rounded-xl border border-border p-1"
+        >
+          {tab("in", "Sign in")}
+          {tab("up", "Create account")}
+        </div>
+        <form
+          id="auth-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${mode}`}
+          onSubmit={submit}
+          className="mt-5 space-y-4"
+          noValidate
+        >
+          {mode === "in" ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="login">Username or email</Label>
+              <Input
+                id="login"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="h-11"
+                value={login}
+                onChange={(e) => setLogin(e.target.value)}
+              />
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={30}
+                aria-describedby="username-hint"
+                className="h-11"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+              <p id="username-hint" className="text-xs text-muted-foreground">
+                3–30 characters: letters, numbers, - and _. No email needed.
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} required className="h-11" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input
+              id="password"
+              type="password"
+              autoComplete={mode === "in" ? "current-password" : "new-password"}
+              className="h-11"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
-          {msg && (
-            <p role={msg.kind === "error" ? "alert" : "status"} className={msg.kind === "error" ? "text-sm text-destructive" : "text-sm text-success"}>
-              {msg.text}
+          {mode === "up" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="confirm">Repeat password</Label>
+              <Input
+                id="confirm"
+                type="password"
+                autoComplete="new-password"
+                className="h-11"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                There's no email reset. If you forget it, ask the organizer who runs this site to
+                reset it.
+              </p>
+            </div>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
             </p>
           )}
           <Button type="submit" disabled={busy} className="h-11 w-full text-base">
             {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}
           </Button>
-          <Button type="button" variant="ghost" className="h-11 w-full" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }}>
-            {mode === "in" ? "First time? Create the organizer account" : "Already have an account? Sign in"}
-          </Button>
-        </div>
-      </form>
+        </form>
+      </div>
     </main>
   );
 }

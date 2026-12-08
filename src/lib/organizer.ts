@@ -1,3 +1,2 @@
-export const ORGANIZER_EMAIL = "prajwalstark777@gmail.com";
-export const isOrganizerEmail = (e: string | null | undefined) =>
-  (e ?? "").trim().toLowerCase() === ORGANIZER_EMAIL;
+// Kept for existing imports; the rules live in ./username.
+export { ADMIN_EMAIL as ORGANIZER_EMAIL, isAdminEmail, isOrganizerEmail } from "@/lib/username";
