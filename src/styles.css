@@ -176,6 +176,8 @@
 .tag-paper { background: var(--paper); color: var(--paper-ink); font-family: var(--font-hand);
   clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%); box-shadow: 0 2px 6px oklch(0 0 0 / 0.3); }
 .tag-hole::before { content: ""; position: absolute; left: 7%; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 9999px; background: var(--pine-deep); }
+.reveal-tag { background: var(--cranberry); color: var(--snow); clip-path: polygon(8% 0, 92% 0, 100% 15%, 100% 100%, 0 100%, 0 15%); }
+.reveal-tag::before { content: ""; position: absolute; top: 18px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--pine-deep); }
 .snowfall { background-image: radial-gradient(circle, var(--snow) 1px, transparent 1.5px), radial-gradient(circle, var(--snow) 1px, transparent 1.5px);
   background-size: 90px 90px, 140px 140px; background-position: 0 0, 40px 60px; opacity: 0.25; }
 

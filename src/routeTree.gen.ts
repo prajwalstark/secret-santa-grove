@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as RevealTokenRouteImport } from './routes/reveal.$token'
 import { Route as AuthenticatedExchangesIdRouteImport } from './routes/_authenticated/exchanges.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -34,6 +35,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const RevealTokenRoute = RevealTokenRouteImport.update({
+  id: '/reveal/$token',
+  path: '/reveal/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedExchangesIdRoute =
   AuthenticatedExchangesIdRouteImport.update({
     id: '/exchanges/$id',
@@ -45,12 +51,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/reveal/$token': typeof RevealTokenRoute
   '/exchanges/$id': typeof AuthenticatedExchangesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/reveal/$token': typeof RevealTokenRoute
   '/exchanges/$id': typeof AuthenticatedExchangesIdRoute
 }
 export interface FileRoutesById {
@@ -59,19 +67,21 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/reveal/$token': typeof RevealTokenRoute
   '/_authenticated/exchanges/$id': typeof AuthenticatedExchangesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/exchanges/$id'
+  fullPaths: '/' | '/auth' | '/dashboard' | '/reveal/$token' | '/exchanges/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/exchanges/$id'
+  to: '/' | '/auth' | '/dashboard' | '/reveal/$token' | '/exchanges/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/dashboard'
+    | '/reveal/$token'
     | '/_authenticated/exchanges/$id'
   fileRoutesById: FileRoutesById
 }
@@ -79,6 +89,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  RevealTokenRoute: typeof RevealTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -111,6 +122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/reveal/$token': {
+      id: '/reveal/$token'
+      path: '/reveal/$token'
+      fullPath: '/reveal/$token'
+      preLoaderRoute: typeof RevealTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/exchanges/$id': {
       id: '/_authenticated/exchanges/$id'
       path: '/exchanges/$id'
@@ -138,6 +156,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  RevealTokenRoute: RevealTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
