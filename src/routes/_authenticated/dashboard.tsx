@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSignOut } from "@/lib/useSignOut";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Secret Santa Draw" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Secret Santa Draw" }, { name: "description", content: "Create and manage your private Secret Santa exchanges." }, { property: "og:title", content: "Dashboard — Secret Santa Draw" }, { property: "og:description", content: "Create and manage your private Secret Santa exchanges." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Dashboard,
 });
 
@@ -18,7 +18,9 @@ function Dashboard() {
   const qc = useQueryClient();
   const signOut = useSignOut();
   const [name, setName] = useState("");
-  const { data = [] } = useQuery({
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { data = [], error: loadError } = useQuery({
     queryKey: ["exchanges"],
     queryFn: async () => {
       const { data, error } = await supabase.from("exchanges").select("*").order("created_at");
@@ -29,9 +31,11 @@ function Dashboard() {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    await supabase.from("exchanges").insert({ name: name.trim() });
-    setName("");
-    qc.invalidateQueries({ queryKey: ["exchanges"] });
+    setBusy(true); setError("");
+    const { error } = await supabase.from("exchanges").insert({ name: name.trim() });
+    if (error) setError(error.message);
+    else { setName(""); await qc.invalidateQueries({ queryKey: ["exchanges"] }); }
+    setBusy(false);
   }
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[420px_1fr]">
@@ -46,10 +50,11 @@ function Dashboard() {
         <form onSubmit={create} className="mt-6 flex items-end gap-2">
           <div className="grow space-y-1.5"><Label htmlFor="xname">New exchange name</Label>
             <Input id="xname" className="h-11" value={name} onChange={(e) => setName(e.target.value)} /></div>
-          <Button type="submit" className="h-11">Create</Button>
+          <Button type="submit" disabled={busy} className="h-11">Create</Button>
         </form>
+        {(error || loadError) && <p role="alert" className="mt-3 text-sm text-destructive">{error || loadError?.message}</p>}
         <ul className="mt-6 space-y-2">
-          {data.map((x) => (<li key={x.id} className="rounded-xl border border-border bg-card p-4">{x.name}</li>))}
+          {data.map((x) => (<li key={x.id}><Button asChild variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal text-left"><Link to="/exchanges/$id" params={{ id: x.id }}><span className="break-words">{x.name}</span></Link></Button></li>))}
         </ul>
       </main>
     </div>

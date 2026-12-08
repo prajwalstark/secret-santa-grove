@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Organizer exchange screens use the existing browser client under the authenticated layout and reuse the existing draw RPC; participant reveals use only the public match RPC, so private tables and picks never enter that page.
+- Keep exchange validation separate from the unchanged draw solver and message formatter so limits and secret-pick eligibility have focused tests.
