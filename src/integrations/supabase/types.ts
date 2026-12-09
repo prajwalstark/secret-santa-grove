@@ -231,6 +231,25 @@ export type Database = {
           },
         ]
       }
+      signup_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_hash?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -247,6 +266,7 @@ export type Database = {
           recipient_name: string
         }[]
       }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_organizer: { Args: Record<PropertyKey, never>; Returns: boolean }
       save_draw: {
         Args: { _exchange_id: string; _pairs: Json }
