@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/exchanges/$id")({
 });
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="space-y-4 border-t border-border py-6"><h2 className="text-2xl font-semibold">{title}</h2>{children}</section>;
+  return <section className="space-y-4 border-t border-border py-6"><h2 className="text-xl">{title}</h2>{children}</section>;
 }
 function ExchangePage() {
   const { id } = Route.useParams();
@@ -101,7 +101,7 @@ function ExchangeEditor({ data }: { data: Awaited<ReturnType<typeof loadExchange
     <aside className="bg-scene h-[360px] lg:sticky lg:top-0 lg:h-screen"><ChristmasTree tags={people.map((p) => p.name)} className="h-full" /></aside>
     <main className="mx-auto w-full min-w-0 max-w-3xl px-4 py-5 sm:px-8">
       <header className="flex items-center justify-between gap-2"><Button asChild variant="ghost" className="min-h-11"><Link to="/dashboard"><ArrowLeft />Your exchanges</Link></Button><ThemeToggle /></header>
-      <h1 className="mt-5 break-words text-3xl font-semibold">{exchange.name}</h1>
+      <h1 className="mt-5 break-words text-4xl">{exchange.name}</h1>
       <div className="sticky top-0 z-10 bg-background py-3" aria-live="polite">{error && <p role="alert" className="text-sm text-destructive">{error}</p>}{status && <p role="status" className="text-sm text-success">{status}</p>}</div>
       <Section title="Exchange details">
         <form onSubmit={(e) => { e.preventDefault(); void run(saveDetails, "Exchange saved."); }} className="space-y-4">

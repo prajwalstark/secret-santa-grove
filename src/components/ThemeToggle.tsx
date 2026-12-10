@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 export function ThemeToggle() {
   const [dark, setDark] = useState(true);
   useEffect(() => {
+    // Follow the device until the person picks a theme here.
     const saved = localStorage.getItem("theme");
-    setDark(saved ? saved === "dark" : true);
+    setDark(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);

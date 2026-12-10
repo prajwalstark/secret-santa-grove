@@ -19,17 +19,16 @@ function Index() {
   return (
     <main className="bg-scene min-h-screen text-snow">
       <div className="mx-auto grid min-h-screen max-w-5xl items-center gap-6 px-5 py-10 md:grid-cols-2">
-        <ChristmasTree tags={["Giver", "Receiver", "Secret", "Surprise", "Gift"]} className="h-[380px] md:h-[460px]" />
+        <ChristmasTree tags={["Maya", "Jonah", "Priya", "Sam", "Elena", "Theo"]} className="h-[380px] md:h-[460px]" />
         <div>
-          <p className="font-hand text-3xl text-gold">Ho ho hush…</p>
-          <h1 className="mt-2 text-5xl font-semibold leading-tight">Secret Santa Draw</h1>
-          <p className="mt-4 max-w-md text-lg opacity-90">
+          <h1 className="text-5xl leading-[1.04] md:text-6xl">Secret Santa Draw</h1>
+          <p className="mt-4 max-w-md text-lg leading-7 text-snow/80">
             Add your people, set who must not draw whom, and send everyone their own secret link.
             Nobody sees anyone else's match — not even you, unless you choose to.
           </p>
           <Link
             to="/auth"
-            className="mt-8 inline-flex min-h-11 items-center rounded-full bg-cranberry px-6 font-display text-lg font-semibold text-snow shadow-lg transition hover:brightness-110"
+            className="mt-8 inline-flex min-h-12 items-center rounded-lg bg-cranberry px-6 text-base font-medium text-snow transition-colors hover:bg-cranberry-deep active:scale-[0.98]"
           >
             Organizer sign in
           </Link>

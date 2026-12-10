@@ -51,7 +51,7 @@ function Dashboard() {
       </aside>
       <main className="mx-auto w-full max-w-2xl p-5">
         <header className="flex items-center justify-between gap-2">
-          <div className="min-w-0"><h1 className="text-3xl font-semibold">{isAdmin ? "All exchanges" : "Your exchanges"}</h1><p className="break-words text-sm text-muted-foreground">Signed in as {displayName(user.email)}{isAdmin ? " (admin)" : ""}</p></div>
+          <div className="min-w-0"><h1 className="text-4xl">{isAdmin ? "All exchanges" : "Your exchanges"}</h1><p className="break-words text-sm text-muted-foreground">Signed in as {displayName(user.email)}{isAdmin ? " (admin)" : ""}</p></div>
           <div className="flex gap-2"><ThemeToggle /><Button variant="outline" className="min-h-11" onClick={signOut}>Sign out</Button></div>
         </header>
         <form onSubmit={create} className="mt-6 flex items-end gap-2">
@@ -92,7 +92,7 @@ function OrganizersPanel({ query }: { query: OrganizersQuery }) {
   }
   return (
     <section className="mt-10 border-t border-border pt-6" aria-labelledby="organizers-heading">
-      <h2 id="organizers-heading" className="text-2xl font-semibold">Organizers</h2>
+      <h2 id="organizers-heading" className="text-xl">Organizers</h2>
       <p className="mt-1 text-sm text-muted-foreground">Only you can see this list. Username accounts have no email, so you reset their passwords here.</p>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-3 text-sm ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
       {query.isPending ? <p role="status" className="mt-4">Loading organizers…</p> : query.error ? <p role="alert" className="mt-4 text-sm text-destructive">{query.error.message}</p> : (

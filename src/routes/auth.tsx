@@ -101,7 +101,7 @@ function AuthPage() {
       aria-controls="auth-panel"
       id={`tab-${value}`}
       onClick={() => switchTo(value)}
-      className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold ${mode === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+      className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-medium transition-colors ${mode === value ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}
     >
       {label}
     </button>
@@ -109,8 +109,8 @@ function AuthPage() {
 
   return (
     <main className="bg-scene grid min-h-screen place-items-center px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
-        <h1 className="text-3xl font-semibold">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 text-card-foreground shadow-[0_8px_24px_rgb(0_0_0/0.25)]">
+        <h1 className="text-4xl">
           {mode === "in" ? "Organizer sign in" : "Create organizer account"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
