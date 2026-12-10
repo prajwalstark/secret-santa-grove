@@ -73,7 +73,11 @@ export async function createOrganizer(
     if (/already (been )?registered|already exists/i.test(error.message))
       return { ok: false, error: "That username is taken." };
     console.error("[signup] createUser failed:", error.message);
-    return { ok: false, error: "Couldn't create the account. Please try again." };
+    // Show Supabase's short machine code (e.g. email_address_invalid) so a failure can be diagnosed
+    // from the screen; the free-text message stays in the server log only.
+    const code = (error as { code?: unknown }).code;
+    const tag = typeof code === "string" && /^[a-z0-9_]{1,64}$/.test(code) ? ` (${code})` : "";
+    return { ok: false, error: `Couldn't create the account${tag}. Please try again.` };
   }
   return { ok: true };
 }

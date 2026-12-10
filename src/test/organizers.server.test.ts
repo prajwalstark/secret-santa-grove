@@ -150,6 +150,23 @@ describe("createOrganizer", () => {
       createOrganizer({ username: "bob", password: "longenough" }, "1.1.1.1"),
     ).resolves.toEqual({ ok: false, error: "Couldn't create the account. Please try again." });
   });
+
+  it("shows Supabase's short error code, but never its free-text message", async () => {
+    state.createError = {
+      message: 'Email address "x@y" is invalid',
+      code: "email_address_invalid",
+    } as { message: string };
+    await expect(
+      createOrganizer({ username: "cat", password: "longenough" }, "1.1.1.1"),
+    ).resolves.toEqual({
+      ok: false,
+      error: "Couldn't create the account (email_address_invalid). Please try again.",
+    });
+    state.createError = { message: "boom", code: "Not A <code>" } as { message: string };
+    await expect(
+      createOrganizer({ username: "dan", password: "longenough" }, "1.1.1.1"),
+    ).resolves.toEqual({ ok: false, error: "Couldn't create the account. Please try again." });
+  });
 });
 
 describe("listOrganizers", () => {
