@@ -57,12 +57,6 @@ export async function createOrganizer(
       error: "Too many accounts were created from this network. Try again in an hour.",
     };
   }
-  const logged = await supabaseAdmin.from("signup_attempts").insert({ ip_hash: ipHash });
-  if (logged.error) {
-    console.error("[signup] rate-limit log failed:", logged.error.message);
-    return { ok: false, error: UNAVAILABLE };
-  }
-
   const { error } = await supabaseAdmin.auth.admin.createUser({
     email: usernameToEmail(username),
     password: input.password,
@@ -79,6 +73,14 @@ export async function createOrganizer(
     const tag = typeof code === "string" && /^[a-z0-9_]{1,64}$/.test(code) ? ` (${code})` : "";
     return { ok: false, error: `Couldn't create the account${tag}. Please try again.` };
   }
+  // Count only accounts that were actually created, so a failure on our side never locks
+  // people out. If this log fails the account still exists; record it and carry on.
+  const logged = await supabaseAdmin.from("signup_attempts").insert({ ip_hash: ipHash });
+  if (logged.error)
+    console.error(
+      "[signup] rate-limit log failed after creating an account:",
+      logged.error.message,
+    );
   return { ok: true };
 }
 

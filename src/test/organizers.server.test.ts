@@ -127,17 +127,29 @@ describe("createOrganizer", () => {
     expect(state.created).toHaveLength(0);
   });
 
-  it("fails closed when the rate-limit check or log fails", async () => {
+  it("fails closed when the rate-limit check fails", async () => {
     state.countError = { message: "relation does not exist" };
     await expect(
       createOrganizer({ username: "ana", password: "longenough" }, "1.1.1.1"),
     ).resolves.toEqual({ ok: false, error: expect.stringMatching(/isn't available/) });
-    state.countError = null;
+    expect(state.created).toHaveLength(0);
+  });
+
+  it("counts only accounts that were created", async () => {
+    state.createError = { message: "Database error saving new user" };
+    await createOrganizer({ username: "ana", password: "longenough" }, "1.1.1.1");
+    expect(state.inserted).toHaveLength(0);
+    state.createError = null;
+    await createOrganizer({ username: "ana", password: "longenough" }, "1.1.1.1");
+    expect(state.inserted).toHaveLength(1);
+  });
+
+  it("keeps a created account even if logging it fails", async () => {
     state.insertError = { message: "permission denied" };
     await expect(
       createOrganizer({ username: "ana", password: "longenough" }, "1.1.1.1"),
-    ).resolves.toEqual({ ok: false, error: expect.stringMatching(/isn't available/) });
-    expect(state.created).toHaveLength(0);
+    ).resolves.toEqual({ ok: true });
+    expect(state.created).toHaveLength(1);
   });
 
   it("reports a taken username without leaking the internal error", async () => {
